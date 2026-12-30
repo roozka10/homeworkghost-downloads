@@ -1,0 +1,29 @@
+name: Windows install test
+on:
+  push:
+    branches: [windows-test]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright-core@1.56.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - name: Install and open the app
+        shell: pwsh
+        run: ./test/install.ps1
+      - name: Click through the first run
+        if: always()
+        run: node test/flow.mjs
+      - name: Final checks and uninstall
+        if: always()
+        shell: pwsh
+        run: ./test/finish.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results, path: shots }
